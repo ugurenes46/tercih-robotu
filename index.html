@@ -1,0 +1,173 @@
+<body>
+
+  <div class="kapsayici">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <h1>🧩 Atama Tercih Robotu</h1>
+
+    <p>Okul, puan ve öncelik gir → listeye ekle 👇</p>
+
+    <input id="okul" placeholder="Okul / İl adı yaz">
+    <input id="puan" type="number" placeholder="Puan">
+    <input id="oncelik" type="number" placeholder="Öncelik (1-10)">
+    <button id="ekleBtn">Ekle</button>
+    <button id="siralaBtn">Puanla Sırala</button>
+    <button id="kaydetBtn">Kaydet</button>
+    <button id="indirBtn">İndir (CSV)</button>
+
+
+    <h3>Tercih Listesi:</h3>
+    <div id="liste"></div>
+  </div>
+
+  <script>
+  const tercihler = JSON.parse(localStorage.getItem("tercihler")) || [];
+
+  document.getElementById('ekleBtn').addEventListener('click', () => {
+    const okul = document.getElementById('okul').value.trim();
+    const puan = Number(document.getElementById('puan').value);
+    const oncelik = Number(document.getElementById('oncelik').value);
+
+    if (!okul || !puan || !oncelik) {
+      alert("Tüm alanları doldur babuş 😄");
+      return;
+    }
+
+    tercihler.push({okul, puan, oncelik});
+    temizleInputlar();
+    render();
+  });
+
+  function render() {
+    const alan = document.getElementById('liste');
+    alan.innerHTML = '';
+
+    tercihler.forEach((t, i) => {
+      const satir = document.createElement('div');
+      satir.className = 'liste-satir';
+      satir.innerHTML = `
+        <div>${i+1}. <strong>${t.okul}</strong> — Puan: ${t.puan}, Öncelik: ${t.oncelik}</div>
+        <button onclick="sil(${i})">Sil</button>
+      `;
+      alan.appendChild(satir);
+    });
+
+    // Her render sonrası hafızaya kaydedelim
+    localStorage.setItem("tercihler", JSON.stringify(tercihler));
+  }
+
+  function sil(index) {
+    tercihler.splice(index, 1);
+    render();
+  }
+
+  document.getElementById('siralaBtn').addEventListener('click', () => {
+    tercihler.sort((a,b) => b.puan - a.puan || a.oncelik - b.oncelik);
+    render();
+  });
+
+  document.getElementById('kaydetBtn').addEventListener('click', () => {
+    localStorage.setItem("tercihler", JSON.stringify(tercihler));
+    alert("Kaydedildi babuş 💾");
+  });
+
+  document.getElementById('indirBtn').addEventListener('click', () => {
+    if (tercihler.length === 0) {
+      alert("Liste boş babuş, önce birkaç tercih ekle.");
+      return;
+    }
+
+    let csv = "Okul,Puan,Öncelik\n";
+    tercihler.forEach(t => {
+      csv += `${t.okul},${t.puan},${t.oncelik}\n`;
+    });
+
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "tercihler.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  function temizleInputlar() {
+    document.getElementById('okul').value = '';
+    document.getElementById('puan').value = '';
+    document.getElementById('oncelik').value = '';
+  }
+
+  // Sayfa açılır açılmaz kayıtlı verileri gösterelim
+  render();
+</script>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #f1f5f9;
+    padding: 20px;
+    margin: 0;
+  }
+
+  .kapsayici {
+    max-width: 700px;
+    background-color: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin: auto;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  }
+
+  h1 {
+    text-align: center;
+    color: #1e3a8a;
+  }
+
+  input, button {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    margin: 5px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+  }
+
+  button {
+    background-color: #2563eb;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background-color: #1d4ed8;
+  }
+
+  .liste-satir {
+    padding: 10px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 600px) {
+    .liste-satir {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .liste-satir button {
+      width: 100%;
+      margin-top: 5px;
+    }
+  }
+</style>
+
+
+</body>
+
